@@ -1,0 +1,98 @@
+# ==============================
+# OS generated files
+# ==============================
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ==============================
+# IDE / Editor
+# ==============================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ==============================
+# Go
+# ==============================
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+.venv/
+venv/
+env/
+.python-version
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# mypy
+.mypy_cache/
+
+# ruff
+.ruff_cache/
+
+# ==============================
+# Data files (large / generated)
+# ==============================
+data/csv/*.csv
+data/parquet/*.parquet
+data/results/*
+!data/csv/.gitkeep
+!data/parquet/.gitkeep
+!data/results/.gitkeep
+
+# ==============================
+# Docker
+# ==============================
+*.log
+docker-compose.override.yml
+
+# ==============================
+# Secrets / Environment
+# ==============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# ==============================
+# Misc
+# ==============================
+*.tmp
+*.bak
+*.orig

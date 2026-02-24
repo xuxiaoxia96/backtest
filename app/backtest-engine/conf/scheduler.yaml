@@ -1,0 +1,53 @@
+scheduler:
+  id: "backtest-scheduler-1"
+
+# Operating mode: "local" (default) uses multiprocessing WorkerPool on a
+# single machine.  "ray" uses Ray actors for multi-node distributed execution.
+mode: local  # local | ray
+
+queue:
+  type: "kafka"  # or "redis"
+  kafka:
+    brokers: "localhost:9092"
+    group_id: "backtest-engine"
+  redis:
+    url: "redis://localhost:6379/0"
+    group_name: "backtest-engine"
+    consumer_name: "worker-1"
+
+worker:
+  max_workers: 4
+  # In ray mode max_workers is the maximum number of concurrent actors
+  # across the entire Ray cluster (not per-node).
+  # cpu_pinning: true          # Pin each worker to a dedicated CPU core (local mode only)
+  # cpu_list: [0, 1, 2, 3]    # Explicit CPU list; defaults to [0..max_workers-1]
+
+# Ray cluster configuration (only used when mode: ray)
+ray:
+  address: "auto"           # Ray head node address; "auto" connects to a
+                            # running cluster or starts a local one.
+  num_cpus_per_task: 1      # CPUs reserved per BacktestRunnerActor
+  memory_per_task: null     # bytes; null = no limit
+  max_restarts: 3           # actor crash auto-restart count
+  max_task_retries: 2       # run() failure auto-retry count
+  enable_data_cache: true   # enable DataManagerActor Object Store caching
+  dashboard_host: "0.0.0.0"
+  placement_group:
+    enabled: false          # co-locate DataManager + workers for Object Store locality
+    strategy: "PACK"        # PACK (same node) or SPREAD (distribute)
+  autoscale:
+    enabled: false          # dynamically adjust max_workers from cluster resources
+    interval_seconds: 10    # seconds between auto-scale checks
+
+mongodb:
+  uri: "mongodb://localhost:27017"
+  database: "backtest"
+
+redis:
+  url: "redis://localhost:6379/0"
+
+data:
+  parquet_dir: "../../data/parquet"
+
+strategies:
+  dir: "../strategies"

@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backtest-engine"
+version = "0.1.0"
+description = "Distributed backtest engine with priority scheduling"
+requires-python = ">=3.11"
+dependencies = [
+    "confluent-kafka>=2.3.0",
+    "redis>=5.0.0",
+    "pymongo>=4.6.0",
+    "pandas>=2.2.0",
+    "pyarrow>=15.0.0",
+    "numpy>=1.26.0",
+    "pyyaml>=6.0.1",
+    "typer>=0.12.0",
+    "ray[default]>=2.9.0",
+]
+
+[project.scripts]
+backtest-engine = "backtest_engine.launcher.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.4.0",
+    "black>=24.0.0",
+    "mypy>=1.9.0",
+]
+
+[tool.setuptools]
+package-dir = {"backtest_engine" = "."}
+packages = [
+    "backtest_engine",
+    "backtest_engine.components",
+    "backtest_engine.components.mq",
+    "backtest_engine.components.strategies",
+    "backtest_engine.components.strategies.examples",
+    "backtest_engine.service",
+    "backtest_engine.service.engine",
+    "backtest_engine.service.scheduler",
+    "backtest_engine.launcher",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

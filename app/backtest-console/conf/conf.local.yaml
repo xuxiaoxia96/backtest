@@ -1,0 +1,29 @@
+server:
+  host: "0.0.0.0"
+  port: 8020
+
+mongodb:
+  uri: "mongodb://localhost:27017"
+  database: "backtest"
+
+redis:
+  addr: "localhost:6379"
+  password: ""
+  db: 0
+
+kafka:
+  brokers:
+    - "localhost:9092"
+  group_id: "backtest-console"
+
+queue:
+  type: "kafka"
+  max_pending_tasks: 200
+
+data:
+  csv_dir: "../../data/csv"
+  parquet_dir: "../../data/parquet"
+  result_dir: "../../data/results"
+
+engine:
+  strategies_dir: "../backtest-engine/strategies"

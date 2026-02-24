@@ -1,0 +1,16 @@
+# Engine-level config (used by individual workers)
+data:
+  parquet_dir: "../../data/parquet"
+
+account:
+  default_init_cash: 1000000.0
+  commission_rate: 0.0003
+  slippage: 0.0
+
+checkpoint:
+  interval_bars: 200
+  ttl_seconds: 7200
+
+data_cache:
+  ttl_seconds: 3600
+  max_entries: 50

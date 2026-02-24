@@ -1,0 +1,137 @@
+# Ray Cluster Configuration Reference
+#
+# This file is an OPERATIONAL REFERENCE only.  It is NOT loaded by any
+# Python code.  Use it to guide manual `ray start` commands or your
+# cluster orchestration tool (Kubernetes, Docker Compose, Ansible, etc.).
+#
+# Cluster topology (example: 1 head + 3 workers, 8 CPUs each)
+# ─────────────────────────────────────────────────────────────
+#
+#   head-node  (192.168.1.100)
+#   ├── Dispatcher process  (runs backtest-engine scheduler)
+#   ├── Ray head services   (GCS, dashboard, scheduler)
+#   └── Worker slots: 8 CPUs  →  8 concurrent BacktestRunnerActors
+#
+#   worker-node-1  (192.168.1.101)
+#   └── Worker slots: 8 CPUs  →  8 concurrent BacktestRunnerActors
+#
+#   worker-node-2  (192.168.1.102)
+#   └── Worker slots: 8 CPUs  →  8 concurrent BacktestRunnerActors
+#
+#   worker-node-3  (192.168.1.103)
+#   └── Worker slots: 8 CPUs  →  8 concurrent BacktestRunnerActors
+#
+#   Total capacity: 32 concurrent backtests
+#   Set scheduler.yaml  worker.max_workers: 32
+#
+# ─────────────────────────────────────────────────────────────
+# Startup commands
+# ─────────────────────────────────────────────────────────────
+#
+# 1. Start the head node (run on 192.168.1.100):
+#
+#   ray start \
+#     --head \
+#     --port=6379 \
+#     --dashboard-host=0.0.0.0 \
+#     --dashboard-port=8265 \
+#     --num-cpus=8 \
+#     --object-store-memory=4000000000
+#
+# 2. Start each worker node (run on 192.168.1.101, .102, .103):
+#
+#   ray start \
+#     --address=192.168.1.100:6379 \
+#     --num-cpus=8 \
+#     --object-store-memory=4000000000
+#
+# 3. Verify cluster health:
+#
+#   ray status           # from any node or the head node
+#   # or open the dashboard at http://192.168.1.100:8265
+#
+# 4. Start the Dispatcher on the head node:
+#
+#   # Edit conf/scheduler.yaml:
+#   #   mode: ray
+#   #   ray.address: "auto"
+#   #   worker.max_workers: 32
+#
+#   backtest-engine --config conf/scheduler.yaml
+#
+# 5. Graceful shutdown:
+#
+#   # Send SIGTERM to the Dispatcher process (it will cancel running actors).
+#   kill -TERM <dispatcher-pid>
+#
+#   # Then stop Ray:
+#   ray stop     # on each node, or use your orchestration tool
+#
+# ─────────────────────────────────────────────────────────────
+# NFS / shared storage requirement
+# ─────────────────────────────────────────────────────────────
+#
+# All nodes MUST have the Parquet data directory mounted at the SAME path.
+# Example NFS setup (add to /etc/fstab on each node):
+#
+#   192.168.1.200:/exports/backtest_data  /data/parquet  nfs  defaults  0 0
+#
+# The path must match `engine.yaml → data.parquet_dir`.
+#
+# ─────────────────────────────────────────────────────────────
+# Resource sizing guidelines
+# ─────────────────────────────────────────────────────────────
+#
+# Each BacktestRunnerActor:
+#   CPU:    1 core  (set by @ray.remote(num_cpus=1))
+#   Memory: ~200-500 MB depending on data size and date range
+#   Disk:   reads from NFS, no local disk writes
+#
+# Object store memory (--object-store-memory):
+#   Tune to (num_actors_per_node × 512 MB) for comfortable headroom.
+#   The actors return small result dicts, so object store pressure is low.
+#
+# ─────────────────────────────────────────────────────────────
+# Environment variables (set before starting Ray processes)
+# ─────────────────────────────────────────────────────────────
+#
+#   LOG_LEVEL=INFO          # Controls logging verbosity in actors
+#   PYTHONPATH=/app         # Ensure backtest_engine package is importable
+#
+# ─────────────────────────────────────────────────────────────
+# Docker Compose snippet (single-machine multi-worker example)
+# ─────────────────────────────────────────────────────────────
+#
+# version: "3.8"
+# services:
+#   ray-head:
+#     image: rayproject/ray:2.9.0-py311
+#     command: >
+#       ray start --head --port=6379
+#       --dashboard-host=0.0.0.0 --num-cpus=4 --block
+#     ports:
+#       - "6379:6379"
+#       - "8265:8265"
+#     volumes:
+#       - /data/parquet:/data/parquet
+#
+#   ray-worker:
+#     image: rayproject/ray:2.9.0-py311
+#     command: ray start --address=ray-head:6379 --num-cpus=4 --block
+#     volumes:
+#       - /data/parquet:/data/parquet
+#     deploy:
+#       replicas: 3
+#     depends_on:
+#       - ray-head
+#
+#   backtest-dispatcher:
+#     build: .
+#     command: backtest-engine --config conf/scheduler.yaml
+#     environment:
+#       - LOG_LEVEL=INFO
+#     volumes:
+#       - ./conf:/app/conf
+#       - /data/parquet:/data/parquet
+#     depends_on:
+#       - ray-head
