@@ -1,3 +1,5 @@
+
+
 # Backtest Platform
 
 A distributed quantitative backtesting platform that supports high-throughput, priority-scheduled strategy backtesting with real-time progress tracking.
@@ -165,7 +167,7 @@ data:
 | `DELETE` | `/api/v1/tasks/:id` | Cancel a pending task |
 | `GET` | `/api/v1/strategies` | List available strategies |
 | `POST` | `/api/v1/data/convert` | Trigger CSV → Parquet conversion |
-| `GET` | `/api/v1/dashboard` | Aggregated platform metrics |
+| `GET` | `/api/v1/dashboard/overview` | Aggregated platform metrics |
 
 ## Kafka Topics
 
